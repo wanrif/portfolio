@@ -1,14 +1,20 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import ErrorBoundary from '@components/ErrorBoundary';
 import { selectLocale, useAppStore } from '@stores/app/store';
-import { getLoopTempo } from '@utils/loopTempo';
 import { getLocalizedModules, stableSortByName } from '@utils/mdxLocale';
-import { cardInteractionMotion, makeStaggerInViewMotion, sectionInViewMotion } from '@utils/motion';
+import {
+  modalPanelMotion,
+  modalPopMotion,
+  panelRevealMotion,
+  stickerInViewMotion,
+} from '@utils/motion';
+import { useScrollLock } from '@utils/scrollLock';
 
-import { motion } from 'framer-motion';
-import { gsap } from 'gsap';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { LuBookOpen, LuExternalLink, LuX } from 'react-icons/lu';
 
 interface CaseStudyMeta {
   slug: string;
@@ -32,6 +38,13 @@ interface CaseStudyModule {
 
 const DEFAULT_PROJECT_IMAGE = '/project-default.svg';
 
+const ISSUE_HEADER_STYLES = [
+  'bg-yellow text-on-accent',
+  'bg-blue text-on-dark-accent',
+  'bg-red text-on-dark-accent',
+  'bg-cyan text-on-accent',
+] as const;
+
 const getProjectImageSrc = (meta: CaseStudyMeta): string => {
   return meta.image ?? `/${meta.slug}.webp`;
 };
@@ -39,8 +52,7 @@ const getProjectImageSrc = (meta: CaseStudyMeta): string => {
 const Projects: React.FC = () => {
   const { t } = useTranslation();
   const locale = useAppStore(selectLocale);
-  const sectionRef = useRef<HTMLElement | null>(null);
-
+  const reducedMotion = Boolean(useReducedMotion());
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
 
   const caseStudies = useMemo(() => {
@@ -48,244 +60,266 @@ const Projects: React.FC = () => {
       eager: true,
     });
     const selectedModules = getLocalizedModules(modules, locale);
-    if (import.meta.env.DEV && selectedModules.length === 0) {
-      console.warn(
-        `[wanrif-os::Projects] No localized case study modules found for locale "${locale}".`,
-      );
-    }
     return stableSortByName(selectedModules);
   }, [locale]);
 
-  useLayoutEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mediaQuery.matches) return;
-    const isMobile = window.matchMedia('(max-width: 640px)').matches;
-    const tempo = getLoopTempo(isMobile);
-    const cardCleanups: Array<() => void> = [];
+  const activeIndex = useMemo(
+    () => caseStudies.findIndex((entry) => entry.meta.slug === activeSlug),
+    [activeSlug, caseStudies],
+  );
+  const activeEntry = activeIndex >= 0 ? caseStudies[activeIndex] : null;
+  useScrollLock(Boolean(activeEntry));
 
-    const context = gsap.context(() => {
-      const cards = gsap.utils.toArray<HTMLElement>('.js-project-card');
+  useEffect(() => {
+    if (!activeEntry) return;
 
-      cards.forEach((card) => {
-        const scanElement = card.querySelector<HTMLElement>('.js-project-scan');
-        if (!scanElement) return;
-
-        gsap.set(scanElement, {
-          x: () => -scanElement.offsetWidth,
-          opacity: 0,
-        });
-
-        const playScan = () => {
-          gsap.killTweensOf(scanElement);
-          gsap.fromTo(
-            scanElement,
-            {
-              x: -scanElement.offsetWidth,
-              opacity: 0.14,
-            },
-            {
-              x: () => card.clientWidth,
-              opacity: 0.44,
-              duration: tempo.pulseSlow,
-              ease: 'power2.out',
-              onComplete: () => {
-                gsap.to(scanElement, {
-                  opacity: 0,
-                  duration: tempo.hover,
-                  overwrite: true,
-                });
-              },
-            },
-          );
-        };
-
-        const hideScan = () => {
-          gsap.killTweensOf(scanElement);
-          gsap.to(scanElement, {
-            opacity: 0,
-            duration: tempo.hover,
-            overwrite: true,
-          });
-        };
-
-        card.addEventListener('pointerenter', playScan);
-        card.addEventListener('focusin', playScan);
-        card.addEventListener('pointerleave', hideScan);
-        card.addEventListener('focusout', hideScan);
-
-        cardCleanups.push(() => {
-          card.removeEventListener('pointerenter', playScan);
-          card.removeEventListener('focusin', playScan);
-          card.removeEventListener('pointerleave', hideScan);
-          card.removeEventListener('focusout', hideScan);
-        });
-      });
-    }, sectionRef);
-
-    return () => {
-      cardCleanups.forEach((cleanup) => cleanup());
-      context.revert();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveSlug(null);
+      }
     };
-  }, []);
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeEntry]);
 
   return (
-    <section id='projects' ref={sectionRef} className='terminal-section relative px-4 sm:px-6'>
-      <div className='terminal-grid-bg' />
-      <div className='relative z-10 container mx-auto max-w-6xl'>
-        <p className='terminal-prompt mb-2'>module: project.registry</p>
-        <motion.h2
-          className='terminal-heading mb-2 font-display text-3xl font-bold'
-          {...sectionInViewMotion()}
-        >
+    <section id='projects' className='flex scroll-mt-20 flex-col gap-4 sm:gap-6'>
+      <motion.div
+        {...panelRevealMotion(0, reducedMotion)}
+        className='flex flex-wrap items-center justify-between gap-3 border-[3px] border-ink bg-panel benday px-4 py-3 shadow-pop-sm sm:px-6 sm:py-4'
+      >
+        <h2 className='font-display text-[1.75rem] leading-tight tracking-wide uppercase sm:text-4xl'>
           {t('projects_title')}
-        </motion.h2>
-        <motion.p className='mb-8 text-gallery-300' {...sectionInViewMotion()}>
-          {t('projects_subtitle')}
-        </motion.p>
+        </h2>
+        <motion.span
+          {...stickerInViewMotion(0.1, 1, reducedMotion)}
+          className='border-2 border-on-accent bg-yellow px-3 py-1 text-xs font-bold text-on-accent uppercase sm:text-sm'
+        >
+          {t('projects_strip_tag')}
+        </motion.span>
+      </motion.div>
 
-        {caseStudies.length === 0 ? (
-          <div className='terminal-window my-6 overflow-hidden rounded-2xl border border-gallery-800/80 bg-shark-950/70 p-6 text-center sm:p-8'>
-            <p className='terminal-prompt mb-2'>system.status :: no_case_studies_found</p>
-            <p className='text-sm text-gallery-300'>{t('projects_empty_desc')}</p>
-            {import.meta.env.DEV && (
-              <p className='mt-2 font-mono text-xs text-tertiary-400'>
-                [dev-hint] Check that case study MDX files exist in `src/content/case-studies/` for
-                &quot;{locale}&quot;.
-              </p>
-            )}
-          </div>
-        ) : (
-          <div className='space-y-5'>
-            {caseStudies.map((entry: CaseStudyModule, index) => {
-              const { meta, default: CaseStudyBody } = entry;
-              const isOpen = activeSlug === meta.slug;
-              const hasFrontendRepo = Boolean(meta.repo?.includes('github.com'));
-              const hasBackendRepo = Boolean(meta.demo?.includes('github.com'));
-              const projectStatus = meta.status ?? (meta.inProgress ? 'in-progress' : undefined);
+      {caseStudies.length === 0 ? (
+        <div className='border-[3px] border-ink bg-panel p-6 text-center shadow-pop'>
+          <p className='text-base'>{t('projects_empty_desc')}</p>
+        </div>
+      ) : (
+        <div className='grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 md:gap-6'>
+          {caseStudies.map((entry, index) => {
+            const { meta } = entry;
+            const issueNumber = `ISSUE #${String(index + 1).padStart(2, '0')}`;
+            const headerTone = ISSUE_HEADER_STYLES[index % ISSUE_HEADER_STYLES.length];
+            const projectStatus = meta.status ?? (meta.inProgress ? 'in-progress' : 'completed');
+            const isInProgress = projectStatus === 'in-progress';
 
-              const badgeConfig =
-                projectStatus === 'completed'
-                  ? {
-                      label: t('projects_completed'),
-                      className: 'border-gallery-500 text-gallery-200',
-                    }
-                  : projectStatus === 'in-progress'
-                    ? {
-                        label: t('projects_in_progress'),
-                        className: 'border-tertiary-400 text-tertiary-300',
-                      }
-                    : null;
-
-              return (
-                <motion.article
-                  key={meta.slug}
-                  className='js-project-card terminal-window relative overflow-hidden rounded-2xl corner-superellipse/2'
-                  {...makeStaggerInViewMotion(index)}
-                  {...cardInteractionMotion()}
-                >
-                  <span className='js-project-scan terminal-project-scan' aria-hidden />
-                  <div className='terminal-titlebar'>
-                    <div className='flex items-center gap-2'>
-                      <span className='terminal-chip'>
-                        unit-{String(index + 1).padStart(2, '0')}
+            return (
+              <motion.article
+                key={meta.slug}
+                {...panelRevealMotion(index, reducedMotion)}
+                className='group panel-pop flex flex-col justify-between overflow-hidden border-[3px] border-ink bg-panel shadow-pop'
+              >
+                <div>
+                  <div
+                    className={`flex items-center justify-between gap-3 border-b-[3px] border-ink p-4 ${headerTone}`}
+                  >
+                    <div>
+                      <span className='block font-mono text-xs font-medium sm:text-sm'>
+                        {issueNumber}
                       </span>
-                      <h3 className='terminal-caret font-display text-sm font-semibold tracking-wider text-gallery-100'>
+                      <h3 className='font-display text-[1.75rem] leading-tight tracking-wide uppercase'>
                         {meta.name}
                       </h3>
                     </div>
-                    {badgeConfig && (
-                      <span
-                        className={`rounded-xl border px-2 py-0.5 text-[10px] font-medium tracking-wider uppercase ${badgeConfig.className}`}
-                      >
-                        {badgeConfig.label}
+                    <span
+                      className={`sticker-tilt shrink-0 rounded-full border-2 border-on-accent px-3 py-0.5 text-xs font-bold uppercase sm:py-1 sm:text-sm ${
+                        isInProgress ? 'bg-pink text-on-accent' : 'bg-white text-on-accent'
+                      }`}
+                    >
+                      {isInProgress ? t('projects_in_progress') : t('projects_completed')}
+                    </span>
+                  </div>
+
+                  <div className='overflow-hidden border-b-[3px] border-ink bg-paper'>
+                    <img
+                      src={getProjectImageSrc(meta)}
+                      alt={`${meta.name} preview`}
+                      loading='lazy'
+                      className='cover-img-pop h-44 w-full object-cover sm:h-48'
+                      onError={(event) => {
+                        const img = event.currentTarget;
+                        if (img.dataset.fallbackApplied === 'true') return;
+                        img.dataset.fallbackApplied = 'true';
+                        img.src = DEFAULT_PROJECT_IMAGE;
+                      }}
+                    />
+                  </div>
+
+                  <div className='flex flex-col gap-3 p-5 sm:p-6'>
+                    <p className='text-base leading-relaxed'>{meta.summary}</p>
+                    <p className='font-mono text-sm font-medium text-blue dark:text-cyan'>
+                      {meta.stack.slice(0, 5).join(' · ')}
+                    </p>
+                  </div>
+                </div>
+
+                <div className='p-5 pt-0 sm:p-6 sm:pt-0'>
+                  <button
+                    type='button'
+                    onClick={() => setActiveSlug(meta.slug)}
+                    className={`btn-pop inline-flex w-full cursor-pointer items-center justify-center gap-2 border-[3px] px-4 py-3 text-sm font-bold uppercase shadow-pop-sm ${
+                      index === 0
+                        ? 'border-on-accent bg-yellow text-on-accent'
+                        : 'border-ink bg-paper text-ink'
+                    }`}
+                  >
+                    <LuBookOpen className='h-4.5 w-4.5' aria-hidden='true' />
+                    <span>{t('projects_open_story')}</span>
+                  </button>
+                </div>
+              </motion.article>
+            );
+          })}
+        </div>
+      )}
+
+      {createPortal(
+        <AnimatePresence>
+          {activeEntry && (
+            <div
+              role='dialog'
+              aria-modal='true'
+              aria-labelledby='project-modal-title'
+              className='fixed inset-0 z-50 flex items-center justify-center bg-on-accent/72 p-3 sm:p-6'
+              onClick={() => setActiveSlug(null)}
+            >
+              <motion.div
+                {...modalPopMotion(reducedMotion)}
+                className='flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden border-[3px] border-ink bg-panel text-ink shadow-pop'
+                onClick={(event) => event.stopPropagation()}
+              >
+                <header className='flex items-center justify-between gap-4 border-b-[3px] border-ink bg-yellow px-5 py-4 text-on-accent'>
+                  <div>
+                    <span className='block font-mono text-xs font-medium sm:text-sm'>
+                      ISSUE #{String(activeIndex + 1).padStart(2, '0')}
+                    </span>
+                    <h2
+                      id='project-modal-title'
+                      className='font-display text-[1.75rem] leading-tight tracking-wide uppercase'
+                    >
+                      {activeEntry.meta.name}
+                    </h2>
+                  </div>
+                  <button
+                    type='button'
+                    onClick={() => setActiveSlug(null)}
+                    aria-label={t('projects_close_story')}
+                    className='btn-pop inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border-[3px] border-on-accent bg-white text-on-accent shadow-pop-sm'
+                  >
+                    <LuX className='h-5 w-5' aria-hidden='true' />
+                  </button>
+                </header>
+
+                <div className='flex flex-col gap-6 overflow-y-auto p-5 sm:p-6'>
+                  {/* 4-Panel Story Grid */}
+                  <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                    <motion.div
+                      {...modalPanelMotion(0, reducedMotion)}
+                      className='border-[3px] border-ink bg-paper p-4'
+                    >
+                      <span className='mb-2 inline-block border-2 border-on-accent bg-red px-2 py-0.5 text-sm font-bold text-on-dark-accent uppercase'>
+                        {t('projects_panel_problem')}
                       </span>
-                    )}
-                  </div>
-                  <div className='grid gap-4 p-4 md:grid-cols-[0.9fr_1.1fr] md:p-5'>
-                    <div className='space-y-3'>
-                      <img
-                        src={getProjectImageSrc(meta)}
-                        alt={`${meta.name} preview`}
-                        loading='lazy'
-                        className='h-44 w-full rounded-xl border border-gallery-700/80 bg-shark-950/55 object-cover'
-                        onError={(event) => {
-                          const imageElement = event.currentTarget;
-                          if (imageElement.dataset.fallbackApplied === 'true') return;
-                          imageElement.dataset.fallbackApplied = 'true';
-                          imageElement.src = DEFAULT_PROJECT_IMAGE;
-                        }}
-                      />
-                      <p className='text-gallery-300'>{meta.summary}</p>
-                      <div className='terminal-subcard rounded-xl p-3 text-sm text-gallery-200'>
-                        <p className='terminal-prompt mb-1'>problem</p>
-                        <p>{meta.problem}</p>
-                      </div>
-                      <div className='terminal-subcard rounded-xl p-3 text-sm text-gallery-200'>
-                        <p className='terminal-prompt mb-1'>tradeoffs</p>
-                        <p>{meta.tradeoffs}</p>
-                      </div>
-                    </div>
+                      <p className='text-base leading-relaxed'>{activeEntry.meta.problem}</p>
+                    </motion.div>
 
-                    <div className='space-y-3'>
-                      <div className='terminal-subcard rounded-xl p-3 text-sm text-gallery-200'>
-                        <p className='terminal-prompt mb-1'>architecture</p>
-                        <p>{meta.architecture}</p>
-                      </div>
-                      <div className='terminal-subcard rounded-xl p-3'>
-                        <p className='terminal-prompt mb-2'>stack</p>
-                        <div className='flex flex-wrap gap-2'>
-                          {meta.stack.map((item) => (
-                            <span key={item} className='terminal-chip'>
-                              {item}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                      <div className='flex flex-wrap gap-2'>
-                        {hasFrontendRepo && (
-                          <a
-                            href={meta.repo}
-                            target='_blank'
-                            rel='noreferrer'
-                            className='terminal-btn-secondary rounded-xl px-3 py-1.5 corner-bevel'
+                    <motion.div
+                      {...modalPanelMotion(1, reducedMotion)}
+                      className='border-[3px] border-ink bg-paper p-4'
+                    >
+                      <span className='mb-2 inline-block border-2 border-on-accent bg-blue px-2 py-0.5 text-sm font-bold text-on-dark-accent uppercase'>
+                        {t('projects_panel_architecture')}
+                      </span>
+                      <p className='text-base leading-relaxed'>{activeEntry.meta.architecture}</p>
+                    </motion.div>
+
+                    <motion.div
+                      {...modalPanelMotion(2, reducedMotion)}
+                      className='border-[3px] border-ink bg-paper p-4'
+                    >
+                      <span className='mb-2 inline-block border-2 border-on-accent bg-cyan px-2 py-0.5 text-sm font-bold text-on-accent uppercase'>
+                        {t('projects_panel_stack')}
+                      </span>
+                      <div className='flex flex-wrap gap-2 pt-1'>
+                        {activeEntry.meta.stack.map((item) => (
+                          <span
+                            key={item}
+                            className='sticker-tilt rounded-full border-2 border-ink bg-panel px-2.5 py-1 font-mono text-xs font-medium text-ink sm:text-sm'
                           >
-                            {t('projects_repo_frontend')}
-                          </a>
-                        )}
-                        {meta.demo && (
-                          <a
-                            href={meta.demo}
-                            target='_blank'
-                            rel='noreferrer'
-                            className='terminal-btn-secondary rounded-xl px-3 py-1.5 corner-bevel'
-                          >
-                            {hasBackendRepo ? t('projects_repo_backend') : t('projects_live_demo')}
-                          </a>
-                        )}
-                        <button
-                          type='button'
-                          onClick={() => setActiveSlug(isOpen ? null : meta.slug)}
-                          className='terminal-btn-primary rounded-xl px-3 py-1.5 corner-bevel'
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </motion.div>
+
+                    <motion.div
+                      {...modalPanelMotion(3, reducedMotion)}
+                      className='border-[3px] border-ink bg-paper p-4'
+                    >
+                      <span className='mb-2 inline-block border-2 border-on-accent bg-pink px-2 py-0.5 text-sm font-bold text-on-accent uppercase'>
+                        {t('projects_panel_tradeoffs')}
+                      </span>
+                      <p className='text-base leading-relaxed'>{activeEntry.meta.tradeoffs}</p>
+                    </motion.div>
+                  </div>
+
+                  {/* Full MDX Narrative */}
+                  <div className='mdx-prose border-[3px] border-ink bg-paper p-5 text-base leading-relaxed'>
+                    <ErrorBoundary sectionName={`case-study-${activeEntry.meta.slug}`}>
+                      <activeEntry.default />
+                    </ErrorBoundary>
+                  </div>
+
+                  {/* External Links */}
+                  {(activeEntry.meta.repo || activeEntry.meta.demo) && (
+                    <div className='flex flex-wrap items-center gap-3'>
+                      {activeEntry.meta.repo && (
+                        <a
+                          href={activeEntry.meta.repo}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='btn-pop inline-flex items-center gap-2 border-[3px] border-on-accent bg-yellow px-4 py-2.5 text-sm font-bold text-on-accent uppercase shadow-pop-sm'
                         >
-                          {isOpen ? t('projects_close_case_study') : t('projects_open_case_study')}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {isOpen && (
-                    <div className='mx-4 mb-4 rounded-xl border border-gallery-700/80 bg-shark-950/55 p-4 text-gallery-300 md:mx-5 md:mb-5'>
-                      <ErrorBoundary sectionName={`case-study-${meta.slug}`}>
-                        <CaseStudyBody />
-                      </ErrorBoundary>
+                          <span>{t('projects_repo_frontend')}</span>
+                          <LuExternalLink className='h-4 w-4' aria-hidden='true' />
+                        </a>
+                      )}
+                      {activeEntry.meta.demo && (
+                        <a
+                          href={activeEntry.meta.demo}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='btn-pop inline-flex items-center gap-2 border-[3px] border-on-accent bg-cyan px-4 py-2.5 text-sm font-bold text-on-accent uppercase shadow-pop-sm'
+                        >
+                          <span>
+                            {activeEntry.meta.demo.includes('github.com')
+                              ? t('projects_repo_backend')
+                              : t('projects_live_demo')}
+                          </span>
+                          <LuExternalLink className='h-4 w-4' aria-hidden='true' />
+                        </a>
+                      )}
                     </div>
                   )}
-                </motion.article>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </section>
   );
 };

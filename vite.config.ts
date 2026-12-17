@@ -50,9 +50,6 @@ export default defineConfig({
             '@content/**',
             '@containers/**',
             '@i18n/**',
-            '@layouts/**',
-            '@pages/**',
-            '@routes/**',
             '@stores/**',
             '@utils/**',
           ],
@@ -193,7 +190,12 @@ export default defineConfig({
       'vite-plus/prefer-vite-plus-imports': 'error',
     },
   },
-  plugins: lazyPlugins(() => [mdx(), react(), visualizer(), tailwindcss()]),
+  plugins: lazyPlugins(() => [
+    mdx(),
+    react(),
+    ...(process.env.ANALYZE === 'true' ? [visualizer()] : []),
+    tailwindcss(),
+  ]),
   css: {
     modules: {
       localsConvention: 'camelCase',
@@ -201,7 +203,6 @@ export default defineConfig({
       generateScopedName: '_[folder]_[local]_[sha256:hash:base64:5]_[sha512:hash:base64:4]',
     },
   },
-  define: { 'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV) },
   resolve: {
     alias: {
       '@assets': fileURLToPath(new URL('./src/assets', import.meta.url)),
@@ -209,9 +210,6 @@ export default defineConfig({
       '@content': fileURLToPath(new URL('./src/content', import.meta.url)),
       '@containers': fileURLToPath(new URL('./src/containers', import.meta.url)),
       '@i18n': fileURLToPath(new URL('./src/i18n', import.meta.url)),
-      '@layouts': fileURLToPath(new URL('./src/layouts', import.meta.url)),
-      '@pages': fileURLToPath(new URL('./src/pages', import.meta.url)),
-      '@routes': fileURLToPath(new URL('./src/routes', import.meta.url)),
       '@stores': fileURLToPath(new URL('./src/stores', import.meta.url)),
       '@utils': fileURLToPath(new URL('./src/utils', import.meta.url)),
     },
@@ -260,11 +258,6 @@ export default defineConfig({
               name: 'i18n-vendor',
               test: /node_modules[\\/](react-i18next|i18next)/,
               priority: 10,
-            },
-            {
-              name: 'gsap-vendor',
-              test: /node_modules[\\/]gsap/,
-              priority: 5,
             },
           ],
         },

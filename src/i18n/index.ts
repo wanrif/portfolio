@@ -26,4 +26,11 @@ void i18n.use(initReactI18next).init({
   lowerCaseLng: true,
 });
 
+export const toggleAppLocale = () => {
+  const { locale, setLocale } = useAppStore.getState();
+  const nextLocale = locale === 'en' ? 'id' : 'en';
+  setLocale(nextLocale);
+  void i18n.changeLanguage(nextLocale);
+};
+
 export default i18n;

@@ -1,6 +1,6 @@
 {
-  "name": "PortTreez",
-  "short_name": "PortTreez",
+  "name": "Redwan Sarif (wanrif)",
+  "short_name": "wanrif",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -15,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#FFD400",
+  "background_color": "#FFFDF4",
   "display": "standalone"
 }

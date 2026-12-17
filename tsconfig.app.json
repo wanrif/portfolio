@@ -13,9 +13,6 @@
       "@content/*": ["./src/content/*"],
       "@containers/*": ["./src/containers/*"],
       "@i18n/*": ["./src/i18n/*"],
-      "@layouts/*": ["./src/layouts/*"],
-      "@pages/*": ["./src/pages/*"],
-      "@routes/*": ["./src/routes/*"],
       "@stores/*": ["./src/stores/*"],
       "@utils/*": ["./src/utils/*"]
     },
