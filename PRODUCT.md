@@ -45,13 +45,14 @@ expose an architecture decision and explicit tradeoffs, not just screenshots.
 
 - Visitors arrive via job applications, LinkedIn referrals, GitHub profile
   links, or direct sharing.
-- The site is a single-page app with a terminal/OS visual identity — navigation
-  mirrors a boot sequence and command palette rather than a conventional nav
-  bar.
+- The site is a single-page app with a **Pop Art comic book visual identity** —
+  the hero is the cover, work experience is a panel strip, each project is a
+  four-panel story, and contact is the back cover. Navigation uses a sticky
+  comic navbar, mobile drawer, and a `Cmd/Ctrl + K` command palette.
 - Content is available in **English and Indonesian**; the active locale can be
   toggled without a page reload.
 - Light and dark themes are both fully supported; the toggle is accessible from
-  the floating menu and command palette.
+  the navbar and command palette.
 - Case studies live as MDX files; projects section auto-discovers them by
   locale.
 
@@ -82,11 +83,11 @@ expose an architecture decision and explicit tradeoffs, not just screenshots.
 ## Brand Commitments
 
 - **Name / handle:** Redwan Sarif / wanrif
-- **Visual identity:** Terminal / OS aesthetic — boot screen, monospace
-  elements, command palette, log-line language. This is intentional and
-  non-negotiable, not an experiment.
-- **Voice:** Direct, systems-oriented, pragmatic. Logs not prose. ("clear logs,
-  stable systems, pragmatic delivery over hype.")
+- **Visual identity:** Pop Art comic book aesthetic — heavy ink outlines, flat
+  print colors, hard offset shadows, Ben-Day dots on cover/headers, speech
+  bubbles, and comic issue storytelling. See `DESIGN.md`.
+- **Voice:** Direct, systems-oriented, pragmatic. Clear engineering evidence
+  over marketing fluff.
 - **No fabricated claims:** no invented testimonials, benchmarks, or client
   names may be added.
 
@@ -110,8 +111,8 @@ expose an architecture decision and explicit tradeoffs, not just screenshots.
    ownership it claims: every section should feel considered, not delegated.
 2. **Evidence before assertion.** Every capability claim must be grounded in a
    case study, timeline entry, or skill demonstrated in the site itself.
-3. **Terminal clarity.** Interface copy reads like a well-structured log, not
-   marketing copy. Precision signals competence.
+3. **Readable clarity.** Decoration never gets in the way of scanning Redwan's
+   experience, architecture decisions, and tradeoffs.
 4. **Locale completeness is a hard invariant.** Both EN and ID must always be in
    sync; a missing string or case study translation is a broken product.
 5. **Dual-theme integrity.** Light and dark modes are equal citizens; neither is

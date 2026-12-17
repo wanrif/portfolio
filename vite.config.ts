@@ -261,11 +261,6 @@ export default defineConfig({
               test: /node_modules[\\/](react-i18next|i18next)/,
               priority: 10,
             },
-            {
-              name: 'gsap-vendor',
-              test: /node_modules[\\/]gsap/,
-              priority: 5,
-            },
           ],
         },
       },
