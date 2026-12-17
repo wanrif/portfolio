@@ -11,6 +11,7 @@ import {
   panelRevealMotion,
   stickerInViewMotion,
 } from '@utils/motion';
+import { useScrollLock } from '@utils/scrollLock';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { LuBookOpen, LuExternalLink, LuX } from 'react-icons/lu';
@@ -67,6 +68,7 @@ const Projects: React.FC = () => {
     [activeSlug, caseStudies],
   );
   const activeEntry = activeIndex >= 0 ? caseStudies[activeIndex] : null;
+  useScrollLock(Boolean(activeEntry));
 
   useEffect(() => {
     if (!activeEntry) return;
@@ -77,10 +79,8 @@ const Projects: React.FC = () => {
       }
     };
 
-    document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = '';
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [activeEntry]);

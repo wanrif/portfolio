@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
+import { toggleAppLocale } from '@i18n/index';
 import { selectLocale, selectTheme, useAppStore } from '@stores/app/store';
 import { modalPopMotion } from '@utils/motion';
+import { useScrollLock } from '@utils/scrollLock';
 import scrollToSection from '@utils/scrollToSection';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -21,20 +23,14 @@ const NAV_ITEMS = [
 ] as const;
 
 const Navbar: React.FC<NavbarProps> = ({ onOpenPalette }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const locale = useAppStore(selectLocale);
-  const setLocale = useAppStore((state) => state.setLocale);
   const theme = useAppStore(selectTheme);
   const toggleTheme = useAppStore((state) => state.toggleTheme);
   const reducedMotion = Boolean(useReducedMotion());
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const handleToggleLocale = useCallback(() => {
-    const nextLocale = locale === 'en' ? 'id' : 'en';
-    setLocale(nextLocale);
-    void i18n.changeLanguage(nextLocale);
-  }, [i18n, locale, setLocale]);
+  useScrollLock(isMobileMenuOpen);
 
   const handleNavClick = useCallback((sectionId: string) => {
     setIsMobileMenuOpen(false);
@@ -50,11 +46,9 @@ const Navbar: React.FC<NavbarProps> = ({ onOpenPalette }) => {
       }
     };
 
-    document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = '';
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMobileMenuOpen]);
@@ -108,7 +102,7 @@ const Navbar: React.FC<NavbarProps> = ({ onOpenPalette }) => {
 
             <button
               type='button'
-              onClick={handleToggleLocale}
+              onClick={toggleAppLocale}
               aria-label={t('nav_toggle_lang')}
               data-testid='locale-toggle'
               className='btn-pop cursor-pointer border-2 border-on-accent bg-cyan px-2.5 py-1 text-sm font-bold text-on-accent uppercase shadow-pop-sm sm:px-3 sm:py-1.5'

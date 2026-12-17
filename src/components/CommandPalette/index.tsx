@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
-import { selectLocale, useAppStore } from '@stores/app/store';
+import { toggleAppLocale } from '@i18n/index';
+import { useAppStore } from '@stores/app/store';
 import { modalPopMotion } from '@utils/motion';
+import { useScrollLock } from '@utils/scrollLock';
 import scrollToSection from '@utils/scrollToSection';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -23,21 +25,14 @@ interface CommandItem {
 }
 
 const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, onToggle }) => {
-  const { t, i18n } = useTranslation();
-  const locale = useAppStore(selectLocale);
-  const setLocale = useAppStore((state) => state.setLocale);
+  const { t } = useTranslation();
   const toggleTheme = useAppStore((state) => state.toggleTheme);
   const reducedMotion = Boolean(useReducedMotion());
 
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const switchLocale = useCallback(() => {
-    const nextLocale = locale === 'en' ? 'id' : 'en';
-    setLocale(nextLocale);
-    void i18n.changeLanguage(nextLocale);
-  }, [i18n, locale, setLocale]);
+  useScrollLock(isOpen);
 
   const commands: CommandItem[] = useMemo(
     () => [
@@ -81,10 +76,10 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, onTogg
         id: 'lang',
         label: t('palette_lang'),
         keywords: 'language locale english indonesia bahasa en id',
-        action: () => switchLocale(),
+        action: () => toggleAppLocale(),
       },
     ],
-    [switchLocale, t, toggleTheme],
+    [t, toggleTheme],
   );
 
   const filteredCommands = useMemo(() => {
@@ -116,12 +111,10 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose, onTogg
     if (!isOpen) return;
     setQuery('');
     setActiveIndex(0);
-    document.body.style.overflow = 'hidden';
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 20);
 
     return () => {
       window.clearTimeout(focusTimer);
-      document.body.style.overflow = '';
     };
   }, [isOpen]);
 
