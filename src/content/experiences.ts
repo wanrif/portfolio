@@ -20,7 +20,7 @@ export const EXPERIENCES: Record<Locale, ExperienceItem[]> = {
       isCurrent: true,
       badgeTone: 'yellow',
       colSpan: 'md:col-span-7',
-      title: 'Frontend Developer (Satu Wings project)',
+      title: 'Frontend Developer (Wings Group)',
       company: 'PT Indocyber Global Teknologi',
       description:
         'Contributed as Frontend Developer on the internal Satu Wings project, building reusable and accessible UI components in a multi-zone micro-frontend architecture and integrating REST APIs with backend teams.',
@@ -67,7 +67,7 @@ export const EXPERIENCES: Record<Locale, ExperienceItem[]> = {
       isCurrent: true,
       badgeTone: 'yellow',
       colSpan: 'md:col-span-7',
-      title: 'Frontend Developer (Proyek Satu Wings)',
+      title: 'Frontend Developer (Wings Group)',
       company: 'PT Indocyber Global Teknologi',
       description:
         'Berkontribusi sebagai Frontend Developer pada proyek internal Satu Wings, membangun komponen UI yang reusable dan aksesibel dalam arsitektur micro-frontend multi-zona serta mengintegrasikan REST API bersama tim backend.',
