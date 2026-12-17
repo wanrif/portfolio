@@ -1,44 +1,98 @@
-const isMobileViewport = (): boolean =>
-  typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+export const POP_EASE = [0.2, 0, 0, 1] as const;
 
-export const pageEnterMotion = () => {
-  const isMobile = isMobileViewport();
+export const coverPrintMotion = (delay = 0, reduced = false) =>
+  reduced
+    ? {}
+    : {
+        initial: { opacity: 0, y: 12 },
+        animate: { opacity: 1, y: 0 },
+        transition: {
+          duration: 0.28,
+          delay,
+          ease: POP_EASE,
+        },
+      };
 
-  return {
-    initial: { opacity: 0, y: isMobile ? 14 : 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: isMobile ? 0.4 : 0.5, ease: 'easeOut' as const },
-  };
-};
+export const speechBubbleMotion = (delay = 0.14, reduced = false) =>
+  reduced
+    ? {}
+    : {
+        initial: { opacity: 0, scale: 0.95, y: 10 },
+        animate: { opacity: 1, scale: 1, y: 0 },
+        transition: {
+          type: 'spring' as const,
+          stiffness: 420,
+          damping: 26,
+          delay,
+        },
+      };
 
-export const sectionInViewMotion = () => {
-  const isMobile = isMobileViewport();
+export const stickerPopMotion = (delay = 0.18, tilt = -2, reduced = false) =>
+  reduced
+    ? {}
+    : {
+        initial: { opacity: 0, scale: 0.72, rotate: tilt - 6 },
+        animate: { opacity: 1, scale: 1, rotate: tilt },
+        transition: {
+          type: 'spring' as const,
+          stiffness: 480,
+          damping: 20,
+          delay,
+        },
+      };
 
-  return {
-    initial: { opacity: 0, y: isMobile ? 10 : 18 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: isMobile ? 0.1 : 0.2 },
-    transition: { duration: isMobile ? 0.32 : 0.4, ease: 'easeOut' as const },
-  };
-};
+export const stickerInViewMotion = (delay = 0.08, tilt = 0, reduced = false) =>
+  reduced
+    ? {}
+    : {
+        initial: { opacity: 0, scale: 0.82, rotate: tilt - 4 },
+        whileInView: { opacity: 1, scale: 1, rotate: tilt },
+        viewport: { once: true, amount: 0.2 },
+        transition: {
+          type: 'spring' as const,
+          stiffness: 460,
+          damping: 22,
+          delay,
+        },
+      };
 
-export const makeStaggerInViewMotion = (index: number, step = 0.08) => ({
-  initial: { opacity: 0, y: isMobileViewport() ? 10 : 18 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: isMobileViewport() ? 0.1 : 0.15 },
-  transition: {
-    duration: isMobileViewport() ? 0.28 : 0.35,
-    delay: index * (isMobileViewport() ? Math.min(step, 0.045) : step),
-    ease: 'easeOut' as const,
-  },
-});
+export const panelRevealMotion = (index = 0, reduced = false) =>
+  reduced
+    ? {}
+    : {
+        initial: { opacity: 0, y: 18, scale: 0.98 },
+        whileInView: { opacity: 1, y: 0, scale: 1 },
+        viewport: { once: true, amount: 0.12 },
+        transition: {
+          duration: 0.3,
+          delay: Math.min(index * 0.07, 0.28),
+          ease: POP_EASE,
+        },
+      };
 
-export const cardInteractionMotion = () => ({
-  whileHover: { scale: isMobileViewport() ? 1.01 : 1.02 },
-  whileTap: { scale: isMobileViewport() ? 0.99 : 0.98 },
-});
+export const modalPopMotion = (reduced = false) =>
+  reduced
+    ? {}
+    : {
+        initial: { opacity: 0, y: 14, scale: 0.96 },
+        animate: { opacity: 1, y: 0, scale: 1 },
+        exit: { opacity: 0, y: 10, scale: 0.97 },
+        transition: {
+          type: 'spring' as const,
+          stiffness: 440,
+          damping: 30,
+        },
+      };
 
-export const iconInteractionMotion = () => ({
-  whileHover: { scale: isMobileViewport() ? 1.04 : 1.08 },
-  whileTap: { scale: isMobileViewport() ? 0.98 : 0.95 },
-});
+export const modalPanelMotion = (index = 0, reduced = false) =>
+  reduced
+    ? {}
+    : {
+        initial: { opacity: 0, y: 10, scale: 0.97 },
+        animate: { opacity: 1, y: 0, scale: 1 },
+        transition: {
+          duration: 0.22,
+          delay: 0.06 + index * 0.055,
+          ease: POP_EASE,
+        },
+      };

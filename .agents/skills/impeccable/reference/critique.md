@@ -278,13 +278,13 @@ For each issue, tag with **P0-P3 severity** (see
 - **[P?] What**: Name the problem clearly
 - **Why it matters**: How this hurts users or undermines goals
 - **Fix**: What to do about it (be concrete)
-- **Suggested command**: Which command could address this (from:
-  $impeccable adapt, $impeccable animate, $impeccable audit, $impeccable bolder,
-  $impeccable clarify, $impeccable colorize, $impeccable critique, $impeccable
-  delight, $impeccable distill, $impeccable document,
-  $impeccable harden, $impeccable layout, $impeccable onboard, $impeccable
-  optimize, $impeccable overdrive, $impeccable polish,
-  $impeccable quieter, $impeccable shape, $impeccable typeset)
+- **Suggested command**: Which command could address this (from: $impeccable
+  adapt, $impeccable animate, $impeccable audit, $impeccable bolder, $impeccable
+  clarify, $impeccable colorize, $impeccable critique, $impeccable delight,
+  $impeccable distill, $impeccable document, $impeccable harden, $impeccable
+  layout, $impeccable onboard, $impeccable optimize, $impeccable overdrive,
+  $impeccable polish, $impeccable quieter, $impeccable shape, $impeccable
+  typeset)
 
 #### Persona Red Flags
 
@@ -500,11 +500,10 @@ List recommended commands in priority order, based on the user's answers:
 
 - Only recommend commands from: $impeccable adapt, $impeccable animate,
   $impeccable audit, $impeccable bolder, $impeccable clarify, $impeccable
-  colorize, $impeccable critique, $impeccable delight,
-  $impeccable distill, $impeccable document, $impeccable harden, $impeccable
-  layout, $impeccable onboard, $impeccable optimize,
-  $impeccable overdrive, $impeccable polish, $impeccable quieter, $impeccable
-  shape, $impeccable typeset
+  colorize, $impeccable critique, $impeccable delight, $impeccable distill,
+  $impeccable document, $impeccable harden, $impeccable layout, $impeccable
+  onboard, $impeccable optimize, $impeccable overdrive, $impeccable polish,
+  $impeccable quieter, $impeccable shape, $impeccable typeset
 - Order by the user's stated priorities first, then by impact
 - Each item's description should carry enough context that the command knows
   what to focus on

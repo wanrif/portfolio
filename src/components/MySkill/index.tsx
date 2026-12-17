@@ -1,155 +1,78 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { getLoopTempo } from '@utils/loopTempo';
-import { cardInteractionMotion, makeStaggerInViewMotion, sectionInViewMotion } from '@utils/motion';
+import { SKILL_LAYERS, type SkillLayer } from '@content/skills';
+import { panelRevealMotion, stickerInViewMotion } from '@utils/motion';
 
-import { motion } from 'framer-motion';
-import { gsap } from 'gsap';
+import { motion, useReducedMotion } from 'framer-motion';
 
-interface ISkill {
-  title: string;
-  skills: string[];
-}
+const SURFACE_STYLES: Record<SkillLayer['surface'], { container: string; chip: string }> = {
+  cyan: {
+    container: 'bg-cyan text-on-accent',
+    chip: 'bg-white text-on-accent border-on-accent',
+  },
+  panel: {
+    container: 'bg-panel text-ink',
+    chip: 'bg-paper text-ink border-ink',
+  },
+  blue: {
+    container: 'bg-blue text-on-dark-accent',
+    chip: 'bg-white text-on-accent border-on-accent',
+  },
+  yellow: {
+    container: 'bg-yellow text-on-accent',
+    chip: 'bg-white text-on-accent border-on-accent',
+  },
+  pink: {
+    container: 'bg-pink text-on-accent',
+    chip: 'bg-white text-on-accent border-on-accent',
+  },
+};
 
 const MySkill: React.FC = () => {
   const { t } = useTranslation();
-  const sectionRef = useRef<HTMLElement | null>(null);
-
-  useLayoutEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mediaQuery.matches) return;
-    const isMobile = window.matchMedia('(max-width: 640px)').matches;
-    const tempo = getLoopTempo(isMobile);
-
-    const context = gsap.context(() => {
-      gsap.to('.js-skill-title-dot', {
-        opacity: 1,
-        scale: 1.06,
-        duration: tempo.pulse,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-        stagger: tempo.stagger,
-      });
-
-      gsap.utils.toArray<HTMLElement>('.js-skill-row-scan').forEach((scan, index) => {
-        gsap.fromTo(
-          scan,
-          {
-            x: () => -scan.offsetWidth,
-            opacity: 0.22,
-          },
-          {
-            x: () => scan.parentElement?.clientWidth ?? 0,
-            opacity: 0.42,
-            duration: tempo.sweep,
-            ease: 'none',
-            repeat: -1,
-            repeatDelay: tempo.sweepPause,
-            delay: index * tempo.hover,
-            repeatRefresh: true,
-          },
-        );
-      });
-    }, sectionRef);
-
-    return () => context.revert();
-  }, []);
-
-  const skillData: ISkill[] = [
-    {
-      title: t('skill_runtime'),
-      skills: ['Node.js', 'Bun', 'Yarn'],
-    },
-    {
-      title: t('skill_backend'),
-      skills: [
-        'Express',
-        'Hono',
-        'Laravel',
-        'MySQL',
-        'PostgreSQL',
-        'Redis',
-        'MongoDB',
-        'Drizzle ORM',
-      ],
-    },
-    {
-      title: t('skill_frontend'),
-      skills: [
-        'React',
-        'Next.js',
-        'Vue',
-        'Nuxt.js',
-        'TypeScript',
-        'Tailwind CSS',
-        'SCSS',
-        'Material UI',
-        'Zustand',
-        'Redux Toolkit',
-      ],
-    },
-    {
-      title: t('skill_infrastructure'),
-      skills: ['Docker', 'Nginx', 'CI/CD', 'Linux'],
-    },
-    {
-      title: t('skill_tools'),
-      skills: ['Git', 'GitHub', 'GitLab', 'Postman', 'Figma'],
-    },
-  ];
+  const reducedMotion = Boolean(useReducedMotion());
 
   return (
-    <section id='skills' ref={sectionRef} className='terminal-section relative px-4 sm:px-6'>
-      <div className='terminal-grid-bg' />
-      <div className='relative z-10 container mx-auto max-w-6xl'>
-        <p className='terminal-prompt mb-2'>module: capability.matrix</p>
-        <motion.h2
-          {...sectionInViewMotion()}
-          className='terminal-heading mb-2 font-display text-3xl font-bold'
+    <section id='skills' className='flex scroll-mt-20 flex-col gap-4 sm:gap-6'>
+      <motion.div
+        {...panelRevealMotion(0, reducedMotion)}
+        className='flex flex-wrap items-center justify-between gap-3 border-[3px] border-ink bg-panel benday px-4 py-3 shadow-pop-sm sm:px-6 sm:py-4'
+      >
+        <h2 className='font-display text-[1.75rem] leading-tight tracking-wide uppercase sm:text-4xl'>
+          {t('skills_title')}
+        </h2>
+        <motion.span
+          {...stickerInViewMotion(0.1, -1, reducedMotion)}
+          className='border-2 border-on-accent bg-pink px-3 py-1 text-xs font-bold text-on-accent uppercase sm:text-sm'
         >
-          {t('my_skill_title')}
-        </motion.h2>
-        <p className='mb-8 text-gallery-300'>{t('skills_subtitle')}</p>
+          {t('skills_strip_tag')}
+        </motion.span>
+      </motion.div>
 
-        <div className='terminal-window overflow-hidden rounded-2xl'>
-          <div className='terminal-titlebar'>
-            <span>matrix / tech.groups</span>
-            <span className='terminal-chip'>{skillData.length} groups</span>
-          </div>
-
-          <div className='grid gap-3 p-4 sm:p-5'>
-            {skillData.map((category, idx) => (
-              <motion.div
-                key={idx}
-                {...makeStaggerInViewMotion(idx)}
-                {...cardInteractionMotion()}
-                className='relative grid gap-3 overflow-hidden rounded-xl border border-gallery-700/80 bg-shark-950/65 p-3 sm:grid-cols-[180px_1fr] sm:items-start'
-              >
-                <span className='js-skill-row-scan terminal-skill-row-scan' aria-hidden />
-                <h3 className='flex items-center text-sm font-semibold tracking-wider text-tertiary-300 uppercase sm:text-base'>
-                  <span className='js-skill-title-dot terminal-skill-title-dot' aria-hidden />
-                  {category.title}
-                </h3>
-
-                <div className='flex flex-wrap gap-2'>
-                  {category.skills.map((skill, index) => (
-                    <motion.span
-                      key={index}
-                      {...makeStaggerInViewMotion(idx + index * 0.15)}
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.98 }}
-                      className='terminal-chip transition-all duration-300'
-                    >
-                      {skill}
-                    </motion.span>
-                  ))}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+      <div className='grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3'>
+        {SKILL_LAYERS.map((layer, index) => {
+          const style = SURFACE_STYLES[layer.surface];
+          return (
+            <motion.div
+              key={layer.id}
+              {...panelRevealMotion(index, reducedMotion)}
+              className={`panel-pop flex flex-col gap-4 border-[3px] border-ink p-5 shadow-pop sm:p-6 ${style.container} ${layer.colSpan ?? ''}`}
+            >
+              <h3 className='font-display text-2xl tracking-wide uppercase'>{t(layer.labelKey)}</h3>
+              <div className='flex flex-wrap gap-2 sm:gap-2.5'>
+                {layer.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className={`sticker-tilt rounded-full border-2 px-3 py-1 text-sm font-bold sm:px-3.5 sm:py-1.5 ${style.chip}`}
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
     </section>
   );

@@ -1,72 +1,47 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface ErrorBoundaryProps {
-  children: ReactNode;
-  fallback?: ReactNode;
+  children: React.ReactNode;
   sectionName?: string;
 }
 
 interface ErrorBoundaryState {
   hasError: boolean;
-  error: Error | null;
 }
 
-class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  public override state: ErrorBoundaryState = {
-    hasError: false,
-    error: null,
-  };
-
-  public static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    return { hasError: true, error };
+class ErrorBoundaryInner extends React.Component<
+  ErrorBoundaryProps & { title: string; desc: string; retry: string },
+  ErrorBoundaryState
+> {
+  constructor(props: ErrorBoundaryProps & { title: string; desc: string; retry: string }) {
+    super(props);
+    this.state = { hasError: false };
   }
 
-  public override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
     if (import.meta.env.DEV) {
-      console.error(
-        `[wanrif-os::ErrorBoundary] Section "${this.props.sectionName ?? 'unknown'}" threw an error:`,
-        error,
-        errorInfo,
-      );
+      console.error(`[ErrorBoundary:${this.props.sectionName ?? 'unknown'}]`, error);
     }
   }
 
-  private handleRetry = () => {
-    this.setState({ hasError: false, error: null });
-  };
-
-  public override render() {
+  render() {
     if (this.state.hasError) {
-      if (this.props.fallback) {
-        return this.props.fallback;
-      }
-
       return (
-        <div className='terminal-window my-4 overflow-hidden rounded-2xl border border-tuna-800/80 bg-shark-950/80 p-4 text-gallery-100 sm:p-5'>
-          <div className='terminal-titlebar border-b border-tuna-800/50 pb-2 text-xs text-tuna-400'>
-            <span>runtime :: error_recovery</span>
-            <span className='terminal-chip text-[10px] text-tuna-300'>exception</span>
-          </div>
-          <div className='space-y-3 pt-3'>
-            <p className='terminal-prompt text-tuna-400'>
-              module.failure :: {this.props.sectionName ?? 'section'}
-            </p>
-            <p className='text-sm text-gallery-300'>
-              An unexpected error occurred while rendering this module content.
-            </p>
-            {this.state.error?.message && (
-              <pre className='overflow-x-auto rounded-lg border border-gallery-800/70 bg-shark-900/60 p-2 text-xs text-gallery-400'>
-                {this.state.error.message}
-              </pre>
-            )}
-            <button
-              type='button'
-              onClick={this.handleRetry}
-              className='terminal-btn-secondary rounded-xl px-3 py-1.5 text-xs text-gallery-200 corner-bevel hover:text-gallery-100'
-            >
-              retry module
-            </button>
-          </div>
+        <div className='border-[3px] border-ink bg-panel p-5 shadow-pop'>
+          <p className='font-display text-2xl tracking-wide uppercase'>{this.props.title}</p>
+          <p className='mt-1 text-sm'>{this.props.desc}</p>
+          <button
+            type='button'
+            onClick={() => this.setState({ hasError: false })}
+            className='btn-pop mt-4 cursor-pointer border-2 border-ink bg-yellow px-4 py-2 text-sm font-bold text-on-accent uppercase shadow-pop-sm'
+          >
+            {this.props.retry}
+          </button>
         </div>
       );
     }
@@ -74,5 +49,19 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     return this.props.children;
   }
 }
+
+const ErrorBoundary: React.FC<ErrorBoundaryProps> = ({ children, sectionName }) => {
+  const { t } = useTranslation();
+  return (
+    <ErrorBoundaryInner
+      sectionName={sectionName}
+      title={t('error_boundary_title')}
+      desc={t('error_boundary_desc')}
+      retry={t('error_boundary_retry')}
+    >
+      {children}
+    </ErrorBoundaryInner>
+  );
+};
 
 export default ErrorBoundary;

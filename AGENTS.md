@@ -37,7 +37,10 @@
 
 ## UI Changes
 
-- For design-specific guidance, follow `.agents/skills/impeccable/SKILL.md`.
-- Preserve the portfolio's terminal-OS visual language. For animation or
-  visual-effect changes, keep content readable and unobstructed, verify both
-  light and dark themes, and respect reduced-motion preferences.
+- For design-specific guidance, follow `DESIGN.md` and
+  `.agents/skills/impeccable/SKILL.md`.
+- Preserve the portfolio's Pop Art comic book visual language: flat print
+  colors, heavy ink outlines, hard offset shadows, Ben-Day dots on hero/section
+  headers only, and Bangers / Archivo / JetBrains Mono typography. Keep content
+  readable and unobstructed, verify both light and dark themes, and respect
+  reduced-motion preferences.
